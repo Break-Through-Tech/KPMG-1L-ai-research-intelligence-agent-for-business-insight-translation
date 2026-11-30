@@ -117,7 +117,7 @@ export default function Chat() {
 	};
 
 	return (
-		<Stack sx={{ minHeight: "100dvh" }}>
+		<Stack sx={{ minHeight: "100dvh", width: "100%" }}>
 			<AppBar position="fixed">
 				<Toolbar>
 					<Typography variant="h6">KPMG AI Research Intelligence</Typography>
@@ -146,6 +146,7 @@ export default function Chat() {
 								backgroundColor: "secondary.main",
 								p: 3,
 								mb: 2,
+								borderRadius: 25
 							}}
 						>
 							<Typography align="left" sx={{ color: "white" }}>

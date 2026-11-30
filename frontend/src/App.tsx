@@ -2,6 +2,7 @@ import { useState } from "react";
 import "./App.css";
 import Chat from "./pages/Chat";
 import { Box, createTheme, ThemeProvider } from "@mui/material";
+import '@fontsource-variable/open-sans'
 
 const theme = createTheme({
 	palette: {
@@ -14,7 +15,7 @@ const theme = createTheme({
 		}
 	},
 	typography: {
-		fontFamily: '"Open Sans", "Roboto", "Helvetica", "Arial", sans-serif'
+		fontFamily: '"Open Sans Variable", "Roboto", "Helvetica", "Arial", sans-serif'
 	}
 });
 
