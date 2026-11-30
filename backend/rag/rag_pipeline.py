@@ -4,6 +4,7 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 from dotenv import load_dotenv
 from pathlib import Path
+from functools import lru_cache
 import time
 
 
@@ -15,6 +16,7 @@ EMBEDDING_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 COLLECTION_NAME = "sample_papers"
 
 # Instantiates Embedding Model
+@lru_cache(maxsize=1)
 def get_embedding_client() -> HuggingFaceEmbeddings:
     return HuggingFaceEmbeddings(
         model_name=EMBEDDING_MODEL_NAME,
@@ -52,15 +54,16 @@ def store_documents(documents: list[Document]) -> Chroma:
     return vector_store
 
 
-def retrieve_document(query: str, k: int=1):
-    
+# Cached so repeated queries reuse one embedding model and Chroma client
+@lru_cache(maxsize=1)
+def get_vector_store() -> Chroma:
     if not PERSIST_DIR.exists():
         raise FileNotFoundError(
             "Vector database not found. "
             "Run store_documents() first."
         )
 
-    vector_store = Chroma(
+    return Chroma(
         collection_name=COLLECTION_NAME,
         embedding_function = get_embedding_client(),
         persist_directory = PERSIST_DIR,
@@ -68,9 +71,19 @@ def retrieve_document(query: str, k: int=1):
         relevance_score_fn=lambda distance: 1.0 - (distance / 2.0)
     )
 
+
+def retrieve_document(query: str, k: int=1, filter: dict | None = None):
+    vector_store = get_vector_store()
+
     return vector_store.similarity_search_with_relevance_scores(
         query=query,
-        k=k
+        k=k,
+        filter=filter
     )
 
-
+def paper_is_stored(document_id: str) -> bool:
+    try:
+        found = get_vector_store().get(where={"document_id": document_id}, limit=1)
+        return bool(found["ids"])
+    except Exception:   # no DB or collection yet
+        return False

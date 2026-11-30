@@ -1,0 +1,29 @@
+name: KPMG_1L
+channels:
+  - conda-forge
+  - defaults
+  - conda-forge  # langchain-chroma, google-genai aren't on defaults
+dependencies:
+  - opentelemetry-proto[version='>=1.43']
+  - pandas
+  - python=3.11
+  - libsqlite
+  - sqlite
+  - numpy
+  - ipykernel
+  - chromadb
+  - langchain-chroma
+  - opentelemetry-exporter-otlp-proto-grpc[version='>=1.43']
+  - pypdf
+  - pip
+  - pytorch[version='>=2.5']
+  - langchain-huggingface
+  - sentence-transformers
+  - langchain-text-splitters
+  - google-genai
+  - python-dotenv
+  - langchain-core
+  - langchain-google-genai
+  - uvicorn
+  - fastapi
+
