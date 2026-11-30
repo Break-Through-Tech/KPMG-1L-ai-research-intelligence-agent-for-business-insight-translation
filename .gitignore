@@ -22,3 +22,4 @@ chroma_db/
 eval_results.json
 pdf_cache/
 logs/
+node_modules/
