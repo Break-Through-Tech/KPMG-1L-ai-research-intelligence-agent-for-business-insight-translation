@@ -3,6 +3,9 @@ import {
 	Avatar,
 	Box,
 	Button,
+	Divider,
+	IconButton,
+	InputAdornment,
 	Paper,
 	Stack,
 	TextField,
@@ -10,8 +13,10 @@ import {
 	Typography,
 } from "@mui/material";
 import MuiMarkdown from "mui-markdown";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type React from "react";
+import { Cascade, Reveal } from "react-awesome-reveal";
+import ArrowUpwardIcon from "@mui/icons-material/North";
 
 type Message = {
 	role: "user" | "assistant";
@@ -116,11 +121,22 @@ export default function Chat() {
 		sendQuery(failedQuery.query, failedQuery.history);
 	};
 
+	const messagesEndRef = useRef<HTMLDivElement>(null);
+
+	useEffect(() => {
+		messagesEndRef.current?.scrollIntoView({
+			behavior: "smooth",
+			block: "end",
+		});
+	}, [messages.length]);
+
 	return (
 		<Stack sx={{ minHeight: "100dvh", width: "100%" }}>
 			<AppBar position="fixed">
 				<Toolbar>
-					<Typography variant="h6">KPMG AI Research Intelligence</Typography>
+					<Typography variant="h6">
+						Krystal: KPMG AI Research Intelligence
+					</Typography>
 				</Toolbar>
 			</AppBar>
 
@@ -131,13 +147,14 @@ export default function Chat() {
 				sx={{
 					width: "80%",
 					mx: "auto",
-					pt: 2,
+					pt: "40px	",
 					pb: "120px", // Space for the fixed input
 				}}
 			>
 				{messages.map((msg, index) =>
 					msg.role === "user" ? (
 						<Paper
+							ref={messagesEndRef}
 							key={index}
 							elevation={0}
 							sx={{
@@ -146,7 +163,8 @@ export default function Chat() {
 								backgroundColor: "secondary.main",
 								p: 3,
 								mb: 2,
-								borderRadius: 25
+								borderRadius: 25,
+								scrollMarginBottom: "120px",
 							}}
 						>
 							<Typography align="left" sx={{ color: "white" }}>
@@ -154,21 +172,56 @@ export default function Chat() {
 							</Typography>
 						</Paper>
 					) : (
-						// <Typography key={index} align="left" sx={{ mb: 2 }}>
-						// 	{msg.content}
-						// </Typography>
-                        <Box sx = {{
-                            textAlign: 'left',
-                            width: '100%'
-                        }}>
-                            <MuiMarkdown copiable>
-                                {msg.content}
-                            </MuiMarkdown>
-                        </Box>
-					),
+						<Box
+							sx={{
+								textAlign: "left",
+								width: "100%",
+								marginBlock: 5,
+								"& h1": { fontSize: "2.0rem", marginTop: 4 },
+								"& h2": { fontSize: "1.75rem" },
+								"& h3": { fontSize: "1.5rem" },
+								"& h4": { fontSize: "1.1rem" },
+								"& p, & li": {
+									lineHeight: 1.8,
+								},
+								"& hr": {
+									marginBlock: 4,
+								},
+							}}
+						>
+							<MuiMarkdown copiable>{msg.content}</MuiMarkdown>
+						</Box>
+					)
 				)}
 
-				{status && <Typography>{status}</Typography>}
+				{status && (
+					<Reveal key={status} from="bottom">
+						<Typography
+							align="left"
+							sx={{
+								background:
+									"linear-gradient(90deg, #777 0%, #777 35%, #aaa 50%, #777 65%, #777 100%)",
+								backgroundSize: "200% 100%",
+								backgroundClip: "text",
+								WebkitBackgroundClip: "text",
+								color: "transparent",
+								width: "fit-content",
+								animation: "shimmer 2s linear infinite",
+
+								"@keyframes shimmer": {
+									from: { backgroundPosition: "100% 0" },
+									to: { backgroundPosition: "-100% 0" },
+								},
+
+								"@media (prefers-reduced-motion: reduce)": {
+									animation: "none",
+								},
+							}}
+						>
+							{status}
+						</Typography>
+					</Reveal>
+				)}
 
 				{failedQuery && (
 					<Stack direction="row" spacing={2} alignItems="center">
@@ -193,7 +246,7 @@ export default function Chat() {
 					p: 2,
 					boxSizing: "border-box",
 					zIndex: 1100,
-                    bgcolor: "#f5f5ff"
+					bgcolor: "#f5f5ff",
 				}}
 			>
 				<TextField
@@ -201,14 +254,26 @@ export default function Chat() {
 					label="How can I help today?"
 					value={input}
 					onChange={(event) => setInput(event.target.value)}
-                    sx={{
-                        backgroundColor: "white"
-                    }}
-				/>
-
-				<Button type="submit" variant="contained" disabled={isStreaming}>
-					Send
-				</Button>
+					sx={{
+						backgroundColor: "white",
+					}}
+					slotProps={{
+						input: {
+							endAdornment: (
+								<InputAdornment position="end">
+									<IconButton
+										type="submit"
+										variant="contained"
+										disabled={isStreaming || !input}
+										color="primary"
+									>
+										<ArrowUpwardIcon />
+									</IconButton>
+								</InputAdornment>
+							),
+						},
+					}}
+				></TextField>
 			</Box>
 		</Stack>
 	);

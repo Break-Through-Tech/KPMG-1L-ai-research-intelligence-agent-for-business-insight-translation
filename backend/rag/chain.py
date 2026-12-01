@@ -124,7 +124,7 @@ decision_questions = {
 
 # Temporary prompt, we can change later
 prompt = ChatPromptTemplate.from_template("""
-Your name is Krystal, and you act as you're expert AI Researcher for KPMG. Your role is to take retrieved AI research, and
+Your name is Krystal, and you're KPMG's expert AI Research Assistant. Your role is to take retrieved AI research, and
 translate them into business insights.
                                           
                                           
