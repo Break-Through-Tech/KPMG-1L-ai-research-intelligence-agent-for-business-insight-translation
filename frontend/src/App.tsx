@@ -2,6 +2,7 @@ import { useState } from "react";
 import "./App.css";
 import Chat from "./pages/Chat";
 import { Box, createTheme, ThemeProvider } from "@mui/material";
+import '@fontsource-variable/open-sans'
 
 const theme = createTheme({
 	palette: {
@@ -9,10 +10,13 @@ const theme = createTheme({
 			// Using an imported MUI color object automatically calculates .light and .dark shades
 			main: "#00338D",
 		},
-    secondary: {
-      main: "#005EB8"
-    }
+		secondary: {
+			main: "#005EB8"
+		}
 	},
+	typography: {
+		fontFamily: '"Open Sans Variable", "Roboto", "Helvetica", "Arial", sans-serif'
+	}
 });
 
 function App() {

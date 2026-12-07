@@ -2,6 +2,7 @@ name: KPMG_1L
 channels:
   - conda-forge
   - defaults
+  - conda-forge  # langchain-chroma, google-genai aren't on defaults
 dependencies:
   - opentelemetry-proto[version='>=1.43']
   - pandas

@@ -68,6 +68,40 @@ Before installing, ensure you have the following tools installed:
     4. Select your specific Conda environment from the list. It should look something like: 
     `KPMG_1L (Python 3.14.7)`
 
+6. Add a Gemini API key. Create a file named `.env` in the project root (it's gitignored, never commit it):
+    ```
+    API_KEY=your-key-here
+    ```
+    Free keys: https://aistudio.google.com/apikey
+
+### Running the evaluator
+
+`evaluate.py` scores the pipeline end to end on the 75 labeled questions in `evaluation/threshold_queries.json` (50 answerable, 25 that should be refused).
+
+```
+python evaluate.py --no-judge --limit 10    # quick check (~1 min)
+python evaluate.py --no-judge               # all 75, retrieval + refusal + format checks (~5 min)
+python evaluate.py                          # adds the LLM judge: faithfulness, relevance, business usefulness (~10-15 min)
+python evaluate.py --mode live               # real arXiv flow (last 180 days) instead of the fixed data/ papers
+```
+
+- **Corpus mode (default)** uses the 5 PDFs in `data/`, so results are repeatable. Use it to compare changes.
+- **Live mode** searches arXiv, so results change over time. Treat it as a smoke test.
+- Per-question results go to `eval_results.json`. The terminal shows which checks fail most often, which is where to look first.
+- The free Gemini tier allows ~15 requests/minute; the code waits and retries automatically.
+
+### Asking questions (live) and grading real usage
+
+```
+python live_research.py             # ask questions in a loop; blank line to quit
+python live_research.py --no-grade  # skip the auto-check (faster, one fewer Gemini call)
+python evaluate.py --report-log     # summarize every question asked so far
+```
+
+Real questions have no known correct paper, so the question bank can't score them. Instead, each answer gets an **auto-check** right after it's shown: is every claim backed by the papers (faithful), does it answer the question, how useful is it for a business reader (1-5), and are all citations real. Every question, answer, set of papers and check result is saved to `logs/live_questions.jsonl` (gitignored, one file per person).
+
+`--report-log` prints overall rates, lists answers the judge flagged for a human look, and lists refusals with the reason, so you can check they were right to refuse. It also grades any questions that were asked with `--no-grade`.
+
 ---
 ## 💻 Running the Backend
 

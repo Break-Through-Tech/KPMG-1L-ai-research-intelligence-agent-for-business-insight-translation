@@ -19,3 +19,8 @@ data/arxiv/
 
 # Jupyter checkpoints
 .ipynb_checkpoints/
+# Evaluator output, live-mode PDF cache, and the log of real questions asked
+eval_results.json
+pdf_cache/
+logs/
+node_modules/
