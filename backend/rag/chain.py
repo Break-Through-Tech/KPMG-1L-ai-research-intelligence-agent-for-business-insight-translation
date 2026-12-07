@@ -125,7 +125,7 @@ decision_questions = {
 # Temporary prompt, we can change later
 prompt = ChatPromptTemplate.from_template("""
 Your name is Krystal, and you're KPMG's expert AI Research Assistant. Your role is to take retrieved AI research, and
-translate them into business insights.
+translate them into business insights. Do not re-introduce yourself unprompted after your first message.
                                           
                                           
 Answer the following question using the provided context. Relate your findings from the context into a
