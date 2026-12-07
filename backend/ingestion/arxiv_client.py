@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from rag.rag_pipeline import get_embedding_client, paper_is_stored, retrieve_document, store_documents
+from retrieval.retriever import get_embedding_client, paper_is_stored, store_documents
 from ingestion.chunker import chunk_documents
 from ingestion.pdf_parser import extract_pdf
 
@@ -147,7 +147,7 @@ def download_pdf(paper: Paper) -> Path:
     path.write_bytes(r.content)
     return path
 
-def find_and_store(query: str) -> Paper:
+def find_and_store(query: str) -> Paper | None:
     # 1. Find the one best paper on arXiv for this question
     candidates = search_arxiv(query)
     ranked = rank_papers(query, candidates, get_embedding_client())

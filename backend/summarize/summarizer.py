@@ -1,23 +1,27 @@
 """Gemini helpers: rewrite a question into arXiv search queries, and summarize retrieved chunks.
 
-Needs GEMINI_API_KEY (or API_KEY) in .env / environment. Model name is configurable via GEMINI_MODEL.
+Needs GEMINI_API_KEY (or API_KEY) in .env. Shares model/key config with summarize/summary.py.
 """
 import json
 import os
 import re
 import time
 
+from dotenv import load_dotenv
 from google import genai
 from google.genai import errors
 
-MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")  # same model as summarize/summary.py on main
+from summarize.summary import SUMMARY_MODEL, get_api_key
+
+load_dotenv()
+MODEL = SUMMARY_MODEL
 _client = None
 
 
 def _gemini():
     global _client
     if _client is None:
-        _client = genai.Client(api_key=os.getenv("GEMINI_API_KEY") or os.environ["API_KEY"])  # API_KEY = name used in summarize/summary.py on main
+        _client = genai.Client(api_key=get_api_key())
     return _client
 
 

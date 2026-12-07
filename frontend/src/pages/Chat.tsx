@@ -2,7 +2,6 @@ import {
 	AppBar,
 	Box,
 	Button,
-	Divider,
 	IconButton,
 	InputAdornment,
 	Paper,
@@ -13,8 +12,7 @@ import {
 } from "@mui/material";
 import MuiMarkdown from "mui-markdown";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import type React from "react";
-import { Cascade, Reveal } from "react-awesome-reveal";
+import { Reveal } from "react-awesome-reveal";
 import ArrowUpwardIcon from "@mui/icons-material/North";
 
 type Message = {
@@ -26,61 +24,58 @@ const INTERRUPTED_MESSAGE = "AI is busy, please retry shortly";
 
 const CHAT_HISTORY_KEY = "kpmg-ai-research-chat-history";
 
-type ChatHistory = {
-	userMessages: string[];
-	responses: string[];
-};
+function isMessage(value: unknown): value is Message {
+	return (
+		typeof value === "object" &&
+		value !== null &&
+		"role" in value &&
+		"content" in value &&
+		(value.role === "user" || value.role === "assistant") &&
+		typeof value.content === "string"
+	);
+}
 
-function loadChatHistory(): ChatHistory {
+function loadMessages(): Message[] {
 	try {
-		const savedHistory = localStorage.getItem(CHAT_HISTORY_KEY);
-		if (!savedHistory) {
-			return { userMessages: [], responses: [] };
-		}
+		const saved = localStorage.getItem(CHAT_HISTORY_KEY);
+		if (!saved) return [];
 
-		const parsed: unknown = JSON.parse(savedHistory);
-		if (
-			typeof parsed === "object" &&
-			parsed !== null &&
-			"userMessages" in parsed &&
-			"responses" in parsed &&
-			Array.isArray(parsed.userMessages) &&
-			parsed.userMessages.every((message) => typeof message === "string") &&
-			Array.isArray(parsed.responses) &&
-			parsed.responses.every((message) => typeof message === "string")
-		) {
-			return {
-				userMessages: parsed.userMessages,
-				responses: parsed.responses,
-			};
-		}
+		const parsed: unknown = JSON.parse(saved);
+		if (Array.isArray(parsed) && parsed.every(isMessage)) return parsed;
 
 		console.error("Saved chat history has an invalid format.");
 	} catch (err) {
 		console.error("Could not load saved chat history.", err);
 	}
-
-	return { userMessages: [], responses: [] };
+	return [];
 }
 
 export default function Chat() {
 	const [input, setInput] = useState("");
-	const [messages, setMessages] = useState<Message[]>([]);
+	const [messages, setMessages] = useState<Message[]>(loadMessages);
 	const [status, setStatus] = useState("");
 	const [isStreaming, setIsStreaming] = useState(false);
 	const [failedQuery, setFailedQuery] = useState<{
 		query: string;
 		history: Message[];
 	} | null>(null);
-	const [chatHistory, setChatHistory] = useState(loadChatHistory);
+	const messagesEndRef = useRef<HTMLDivElement>(null);
 
+	// Persist the conversation across reloads
 	useEffect(() => {
 		try {
-			localStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(chatHistory));
+			localStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(messages));
 		} catch (err) {
 			console.error("Could not save chat history.", err);
 		}
-	}, [chatHistory]);
+	}, [messages]);
+
+	useEffect(() => {
+		messagesEndRef.current?.scrollIntoView({
+			behavior: "smooth",
+			block: "end",
+		});
+	}, [messages.length]);
 
 	// Make request to Chat Backend. `history` is the conversation before this
 	// query; the user message and an empty assistant message are appended to it.
@@ -96,6 +91,7 @@ export default function Chat() {
 
 		let interrupted = false;
 
+		// biome-ignore lint/suspicious/noExplicitAny: stream events are untyped JSON
 		const handleEvent = (event: any) => {
 			if (event.type === "chunk") {
 				setMessages((prev) => {
@@ -122,26 +118,6 @@ export default function Chat() {
 				},
 				body: JSON.stringify({ query, history }),
 			});
-	// Make request to Chat Backend
-	const handleSend = (e: FormEvent<HTMLFormElement>) => {
-		e.preventDefault();
-
-		const sendMessage = async () => {
-			const query = input.trim();
-			if (!query) return;
-
-			try {
-				setInput("");
-
-				const response = await fetch("http://localhost:8000/api/chat", {
-					method: "POST",
-					headers: {
-						"Content-Type": "application/json",
-					},
-					body: JSON.stringify({
-						query: input,
-					}),
-				});
 
 			if (!response.ok || !response.body) {
 				throw new Error(`HTTP error, Status: ${response.status}`);
@@ -175,10 +151,12 @@ export default function Chat() {
 		}
 	};
 
-	const handleSend = (e: React.FormEvent) => {
+	const handleSend = (e: FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
+
 		const query = input.trim();
 		if (!query || isStreaming) return;
+
 		setInput("");
 		sendQuery(query, messages);
 	};
@@ -187,15 +165,6 @@ export default function Chat() {
 		if (!failedQuery || isStreaming) return;
 		sendQuery(failedQuery.query, failedQuery.history);
 	};
-
-	const messagesEndRef = useRef<HTMLDivElement>(null);
-
-	useEffect(() => {
-		messagesEndRef.current?.scrollIntoView({
-			behavior: "smooth",
-			block: "end",
-		});
-	}, [messages.length]);
 
 	return (
 		<Stack sx={{ minHeight: "100dvh", width: "100%" }}>
@@ -214,14 +183,13 @@ export default function Chat() {
 				sx={{
 					width: "80%",
 					mx: "auto",
-					pt: "40px	",
+					pt: "40px",
 					pb: "120px", // Space for the fixed input
 				}}
 			>
 				{messages.map((msg, index) =>
 					msg.role === "user" ? (
 						<Paper
-							ref={messagesEndRef}
 							key={index}
 							elevation={0}
 							sx={{
@@ -231,7 +199,6 @@ export default function Chat() {
 								p: 3,
 								mb: 2,
 								borderRadius: 25,
-								scrollMarginBottom: "120px",
 							}}
 						>
 							<Typography align="left" sx={{ color: "white" }}>
@@ -240,6 +207,7 @@ export default function Chat() {
 						</Paper>
 					) : (
 						<Box
+							key={index}
 							sx={{
 								textAlign: "left",
 								width: "100%",
@@ -291,13 +259,16 @@ export default function Chat() {
 				)}
 
 				{failedQuery && (
-					<Stack direction="row" spacing={2} alignItems="center">
+					<Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
 						<Typography color="error">{INTERRUPTED_MESSAGE}</Typography>
 						<Button variant="outlined" onClick={handleRetry}>
 							Retry
 						</Button>
 					</Stack>
 				)}
+
+				{/* Scroll anchor: keeps the newest message above the fixed input */}
+				<div ref={messagesEndRef} style={{ scrollMarginBottom: 120 }} />
 			</Box>
 
 			<Box
@@ -330,8 +301,7 @@ export default function Chat() {
 								<InputAdornment position="end">
 									<IconButton
 										type="submit"
-										variant="contained"
-										disabled={isStreaming || !input}
+										disabled={isStreaming || !input.trim()}
 										color="primary"
 									>
 										<ArrowUpwardIcon />

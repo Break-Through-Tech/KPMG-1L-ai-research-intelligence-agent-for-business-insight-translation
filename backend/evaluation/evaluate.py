@@ -1,11 +1,11 @@
 """End-to-end evaluator for the research pipeline: retrieval, grounding, citations, abstention.
 
 Usage:
-  python evaluate.py                                   # corpus mode, evaluation/threshold_queries.json
-  python evaluate.py --mode live                       # live arXiv pipeline (live_research.run), last 180 days
-  python evaluate.py --no-judge --limit 10             # quick, cheap smoke run
-  python evaluate.py --category business --category near_miss
-  python evaluate.py --report-log                      # summarize real questions asked via live_research.py
+  python -m evaluation.evaluate                                   # corpus mode, evaluation/threshold_queries.json
+  python -m evaluation.evaluate --mode live                       # live arXiv pipeline (live_research.run), last 180 days
+  python -m evaluation.evaluate --no-judge --limit 10             # quick, cheap smoke run
+  python -m evaluation.evaluate --category business --category near_miss
+  python -m evaluation.evaluate --report-log                      # summarize real questions asked via live_research.py
 
 Modes
   corpus  Retrieve from the fixed PDFs in data/ (ingested into Chroma on first run). Reproducible:
@@ -38,7 +38,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from statistics import mean
 
-from summarizer import _generate
+from summarize.summarizer import _generate
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_EVAL_SET = ROOT / "evaluation" / "threshold_queries.json"
@@ -94,7 +94,7 @@ class CorpusRunner:
 
     def __init__(self, min_chunk_score: float):
         from backend.evaluation.live_research import _open_store, ingest_paths
-        from rag.rag_pipeline import get_embedding_client
+        from retrieval.retriever import get_embedding_client
 
         pdfs = sorted(CORPUS_DIR.glob("*.pdf"))
         if not pdfs:
@@ -109,7 +109,7 @@ class CorpusRunner:
 
     def __call__(self, question: str, top_papers: int, k_chunks: int) -> dict:
         from backend.evaluation.live_research import REFUSAL, retrieve_and_summarize
-        from summarizer import is_no_answer
+        from summarize.summarizer import is_no_answer
 
         out = {"papers": [], "results": [], "blocks": [], "answer": "", "abstained": False}
         # Rank papers by their best chunk over a wide pull (summary still gets only k_chunks).

@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from statistics import mean
 
-from rag.rag_pipeline import retrieve_document
+from retrieval.retriever import retrieve_document
 
 QUERIES_PATH = Path(__file__).with_name("threshold_queries.json")
 MIN_RECALL = 0.80

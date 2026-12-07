@@ -84,3 +84,11 @@ def paper_is_stored(document_id: str) -> bool:
     except Exception:   # no DB or collection yet
         return False
 
+
+
+def retrieve_document(query: str, k: int = 1, filter: dict | None = None):
+    return get_vector_store().similarity_search_with_relevance_scores(
+        query=query,
+        k=k,
+        filter=filter
+    )

@@ -10,9 +10,9 @@ Chroma settings (PERSIST_DIR, COLLECTION_NAME).
 run()    -> structured dict (used by evaluate.py)
 answer() -> just the text
 
-`python live_research.py` asks questions in a loop; each answer is auto-checked (faithful,
+`python -m evaluation.live_research` asks questions in a loop; each answer is auto-checked (faithful,
 relevant, business usefulness, real citations) and logged to logs/live_questions.jsonl.
-`python evaluate.py --report-log` summarizes that log.
+`python -m evaluation.evaluate --report-log` summarizes that log.
 """
 import argparse
 import json
@@ -23,16 +23,16 @@ from pathlib import Path
 import numpy as np
 from langchain_chroma import Chroma
 
-from backend.evaluation.arxiv_search import DEFAULT_DAYS, find_papers
+from evaluation.arxiv_search import DEFAULT_DAYS, find_papers
 from ingestion.chunker import chunk_documents
 from ingestion.pdf_parser import extract_pdf
-from rag.rag_pipeline import (
+from retrieval.retriever import (
     COLLECTION_NAME,
     PERSIST_DIR,
     get_embedding_client,
     store_documents,
 )
-from summarizer import is_no_answer, rewrite_queries, summarize
+from summarize.summarizer import is_no_answer, rewrite_queries, summarize
 
 # Abstain when the best abstract similarity is below this. PLACEHOLDER (same starting value as
 # MIN_SCORE in ingestion/arxiv_client.py); tune it from the score table evaluate.py prints.
@@ -146,7 +146,7 @@ def answer(question: str, **kwargs) -> str:
 # Real user questions have no "correct paper" label, so the question bank in evaluate.py can't
 # score them. These checks need no label: faithfulness, relevance, business usefulness (LLM
 # judge), made-up citations and format. Every question is appended to the log so the team (and
-# KPMG reviewers) can look back at real usage; `python evaluate.py --report-log` summarizes it.
+# KPMG reviewers) can look back at real usage; `python -m evaluation.evaluate --report-log` summarizes it.
 LOG_PATH = Path(__file__).resolve().parent / "logs" / "live_questions.jsonl"
 
 
