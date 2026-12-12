@@ -1,4 +1,5 @@
-# Krystal - your 
+# Krystal - your personal AI research assistant
+*Answering your questions, Krystal Klear*
 
 ### 👥 **Team Members**
 
@@ -12,7 +13,7 @@
 
 ## 🎯 **Project Highlights**
 
-- Developed a Retrieval Augmented Generation (RAG) chatbot, turning `advanced AI Research into relevant business insights` for `KPMG`.
+- Developed a Retrieval Augmented Generation (RAG) chatbot, turning advanced AI Research into relevant business insights for KPMG.
 - Locally-ran application and easy-to-use interface for any user.
 
 ---
@@ -68,6 +69,25 @@ Before installing, ensure you have the following tools installed:
     4. Select your specific Conda environment from the list. It should look something like: 
     `KPMG_1L (Python 3.14.7)`
 
+6. Within this folder, create a `.env` file at the root (within the main folder). Within your .env, set `API_KEY` to a Gemini API key.
+   ```
+   API_KEY = ...
+   ```
+---
+## Running Krystal
+1. Enter this command into your terminal to run the backend:
+    ```
+    cd backend
+    uvicorn main:app --reload --port 8000
+    ```
+2. To run the frontend, n a separate terminal:
+   ```
+   cd frontend
+   npm run dev
+   ```
+
+Once both the frontend and backend are run, Krystal is ready to help!  
+
 ---
 
 ## 🏗️ **Project Overview**
@@ -80,43 +100,67 @@ Before installing, ensure you have the following tools installed:
 
 ## 📊 **Data Exploration**
 
-* ArXiv is an open-source archive for millions of research papers. Hundreds of new papers are added every day in the growing field of Artificial Intelligence, which contains a
-* include a visual (either data visualization about how much AI research there is / why this is important) 
+* ArXiv is an open-source archive for millions of research papers. Hundreds of new papers are added every day in the growing field of Artificial Intelligence, which may be relevant for business needs.
+* Each research paper contains an abstract, and detailed methodologies following it. Technical language creates a barrier between AI researchers and business leaders. 
 
 ---
 
-## 🧠 **Rag Process**
+## 🧠 **RAG Process**
 
-* Include a chart about what RAG is and how our app works
-* Query --> search for relevant papers directly from ArXiv --> store paper locally --> choose 1 paper if it reaches threshold --> summarize paper
+## How RAG (Retrieval-Augmented Generation) Works
+
+RAG lets a language model look up relevant information before answering, so responses can draw on your own or up-to-date data.
+
+```mermaid
+flowchart TD
+    subgraph Indexing["1. Indexing (done ahead of time)"]
+        A[Documents] --> B[Split into chunks]
+        B --> C[Create embeddings]
+        C --> D[(Vector database)]
+    end
+
+    subgraph Query["2. Query time"]
+        E[User question] --> F[Embed question]
+        F --> G[Retrieve relevant chunks directly from ArXiv]
+        E --> H[Build prompt: question + chunks]
+        G --> H
+        H --> I[LLM -- we are using gemini-3.5-flash-lite]
+        I --> J[Grounded answer]
+    end
+
+    D --> G
+```
 
 ---
 
 ## 📈 **Results & Key Findings**
 
-* include runtime (how long it takes for a new + existing query)
-* how many calls we can make with our key
-* etc.
+* New and complex information is condensed into readable paragraphs, understandable by anyone.
+* Within a test-set of 75 questions, we tested our model and used it to improve.
+  1.  The model was too cautious at first, refusing 8 of 10 valid questions
+      - Fixed by rewording its instructions
+  2.  The live search was too narrow (30 days, one category)
+      - Fixed by widening to 6 months and 3 categories
+  3. Near-miss questions score as high as real ones (up to 0.58 vs. a 0.47 floor for real questions)
+      - Fixed by adding a score cutoff and making model confirm the passages actually answer the question first
+
 
 ---
 
 ## 🚀 **Next Steps**
 
-* What are some of the limitations of your model?
-* deploying
-* new ideas
+* Optmizing time complexity: a new search takes over a minute to run
+* Improving compute power: runs on a laptop on free-tier models (~15 AI requests a minute)
+* Sourcing: include sources in responses, and combines sources
 
 ---
 
-## 📝 **License** (ask Deanna!)
+## 📝 **License**
 
-Specify how your project can be used by others. Choose an appropriate license and link it here (e.g., MIT, Apache 2.0). Make sure your Challenge Advisor approves of the selected license type. 
-
-**Example:**
 This project is licensed under the MIT License.
 
 ---
 
-## 🙏 **Acknowledgements** (Optional but encouraged)
+## 🙏 **Acknowledgements** 
 
-Thank you to Deanna DiMonte and Lauren Fang for their generous help and support!
+Thank you to Deanna DiMonte and Lauren Fang for their generous help and support throughout this project!
